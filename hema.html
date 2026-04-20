@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HemaOS v4.0 | Ultimate Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root { --accent: #00f3ff; --pink: #ff00de; --glass: rgba(10, 15, 30, 0.85); --border: rgba(0, 243, 255, 0.2); }
+        * { box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: url('https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=1920') center/cover no-repeat; transition: 0.5s; }
+
+        #desktop { width: 100%; height: calc(100% - 50px); position: relative; padding: 25px; display: grid; grid-template-columns: repeat(auto-fill, 100px); grid-auto-rows: 110px; gap: 15px; }
+        
+        /* Icons */
+        .icon { width: 90px; text-align: center; cursor: pointer; padding: 10px; border-radius: 12px; transition: 0.3s; }
+        .icon:hover { background: rgba(0, 243, 255, 0.15); box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); transform: translateY(-5px); }
+        .icon i { font-size: 2.5rem; color: white; filter: drop-shadow(0 0 8px var(--accent)); }
+        .icon span { display: block; color: white; font-size: 0.75rem; margin-top: 8px; font-weight: bold; }
+
+        /* Windows */
+        .window { position: absolute; min-width: 450px; background: var(--glass); backdrop-filter: blur(30px); border-radius: 15px; border: 1px solid var(--border); box-shadow: 0 30px 60px rgba(0,0,0,0.7); display: none; flex-direction: column; z-index: 10; animation: openWin 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes openWin { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .title-bar { padding: 12px 18px; background: rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; cursor: move; border-bottom: 1px solid var(--border); }
+        .controls { display: flex; gap: 8px; }
+        .btn { width: 14px; height: 14px; border-radius: 50%; border: none; cursor: pointer; }
+        .close { background: #ff5f56; } .min { background: #ffbd2e; }
+        .window-content { flex: 1; padding: 0; overflow: hidden; position: relative; }
+
+        /* AI Chat UI */
+        .ai-body { height: 350px; display: flex; flex-direction: column; background: rgba(0,0,0,0.3); }
+        .chat-area { flex: 1; padding: 15px; overflow-y: auto; color: #d1d5db; font-size: 0.9rem; }
+        .ai-msg { color: var(--accent); margin-bottom: 10px; font-weight: bold; }
+        .user-msg { color: #fff; margin-bottom: 10px; text-align: right; }
+        .ai-input { background: rgba(255,255,255,0.05); border: none; border-top: 1px solid var(--border); padding: 15px; color: white; outline: none; }
+
+        /* Project Frame */
+        iframe { width: 100%; height: 100%; border: none; background: white; }
+
+        /* Taskbar */
+        #taskbar { height: 50px; width: 100%; background: rgba(5, 10, 20, 0.9); backdrop-filter: blur(15px); position: fixed; bottom: 0; display: flex; align-items: center; padding: 0 20px; border-top: 1px solid var(--border); z-index: 999; }
+        .start-btn { background: var(--accent); border: none; width: 35px; height: 35px; border-radius: 5px; cursor: pointer; box-shadow: 0 0 15px var(--accent); transition: 0.3s; }
+        .start-btn:hover { transform: rotate(90deg); }
+        #clock-area { margin-right: auto; color: white; text-align: right; font-family: monospace; }
+    </style>
+</head>
+<body id="main-body">
+
+<div id="desktop">
+    <div class="icon" onclick="toggleWin('win-ai')">
+        <i class="fas fa-robot"></i>
+        <span>Hema AI</span>
+    </div>
+    <div class="icon" onclick="toggleWin('win-jana')">
+        <i class="fas fa-heart"></i>
+        <span>Jana Site</span>
+    </div>
+    <div class="icon" onclick="toggleWin('win-radar')">
+        <i class="fas fa-satellite-dish"></i>
+        <span>Radar Link</span>
+    </div>
+    <div class="icon" onclick="changeWall()">
+        <i class="fas fa-image"></i>
+        <span>Theme</span>
+    </div>
+
+    <div id="win-ai" class="window" style="top:50px; left:300px; width:400px;">
+        <div class="title-bar" onmousedown="dragElement(this.parentElement)">
+            <span style="color:var(--accent); font-size:0.8rem;"><i class="fas fa-brain"></i> Hema Core AI</span>
+            <div class="controls"><button class="btn close" onclick="toggleWin('win-ai')"></button></div>
+        </div>
+        <div class="window-content ai-body">
+            <div class="chat-area" id="chat-out">
+                <div class="ai-msg">AI: أهلاً يا مبرمج إبراهيم.. النظام جاهز، تأمرني بإيه النهاردة؟</div>
+            </div>
+            <input type="text" class="ai-input" id="chat-in" placeholder="اسأل الذكاء الاصطناعي..." onkeydown="askAI(event)">
+        </div>
+    </div>
+
+    <div id="win-jana" class="window" style="top:80px; left:100px; width:800px; height:500px;">
+        <div class="title-bar" onmousedown="dragElement(this.parentElement)">
+            <span style="color:white; font-size:0.8rem;">Project: Jana Birthday Site</span>
+            <div class="controls"><button class="btn close" onclick="toggleWin('win-jana')"></button></div>
+        </div>
+        <div class="window-content">
+            <iframe src="https://hema762011-lang.github.io/My-brofi/"></iframe>
+        </div>
+    </div>
+</div>
+
+<div id="taskbar">
+    <button class="start-btn" onclick="alert('HemaOS v4.0 - All Systems Green')"><i class="fas fa-th-large"></i></button>
+    <div id="clock-area">
+        <div id="time" style="font-size: 1rem; font-weight: bold;">00:00</div>
+        <div id="date" style="font-size: 0.6rem; color: var(--accent);">2026/04/20</div>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const n = new Date();
+        document.getElementById('time').innerText = n.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    function toggleWin(id) {
+        const w = document.getElementById(id);
+        const isOpen = w.style.display === 'flex';
+        w.style.display = isOpen ? 'none' : 'flex';
+        if(!isOpen) w.style.zIndex = Math.floor(Date.now()/1000);
+    }
+
+    // AI Logic
+    function askAI(e) {
+        if(e.key === 'Enter') {
+            const cin = document.getElementById('chat-in');
+            const cout = document.getElementById('chat-out');
+            if(!cin.value) return;
+            
+            cout.innerHTML += `<div class="user-msg">أنت: ${cin.value}</div>`;
+            const msg = cin.value.toLowerCase();
+            cin.value = "";
+
+            setTimeout(() => {
+                let reply = "AI: معالجة البيانات... RTX 5090 يعمل بكامل قوته.";
+                if(msg.includes('مين')) reply = "AI: أنت المبرمج إبراهيم، صاحب أقوى جهاز في الإسكندرية!";
+                if(msg.includes('جنى')) reply = "AI: موقع جنى شغال تمام وزي الفل.";
+                cout.innerHTML += `<div class="ai-msg">${reply}</div>`;
+                cout.scrollTop = cout.scrollHeight;
+            }, 600);
+        }
+    }
+
+    // Change Wallpaper
+    let wallIndex = 0;
+    const walls = [
+        'https://images.unsplash.com/photo-1614850523296-d8c1af93d400',
+        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe',
+        'https://images.unsplash.com/photo-1550745165-9bc0b252726f'
+    ];
+    function changeWall() {
+        wallIndex = (wallIndex + 1) % walls.length;
+        document.body.style.backgroundImage = `url('${walls[wallIndex]}?auto=format&fit=crop&w=1920')`;
+    }
+
+    // Drag Logic
+    function dragElement(elmnt) {
+        let p1=0, p2=0, p3=0, p4=0;
+        elmnt.onmousedown = (e) => {
+            e.preventDefault(); p3=e.clientX; p4=e.clientY;
+            document.onmouseup = () => { document.onmouseup = null; document.onmousemove = null; };
+            document.onmousemove = (e) => {
+                p1=p3-e.clientX; p2=p4-e.clientY; p3=e.clientX; p4=e.clientY;
+                elmnt.style.top = (elmnt.offsetTop - p2) + "px";
+                elmnt.style.left = (elmnt.offsetLeft - p1) + "px";
+                elmnt.style.zIndex = "1000";
+            };
+        };
+    }
+</script>
+<style>
+    /* تصميم قائمة ابدأ */
+    #start-menu {
+        position: absolute; bottom: 60px; left: 15px;
+        width: 320px; height: 450px;
+        background: rgba(10, 15, 30, 0.9); backdrop-filter: blur(40px);
+        border: 1px solid var(--border); border-radius: 18px;
+        display: none; flex-direction: column; padding: 20px;
+        z-index: 10000; box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .start-item {
+        display: flex; align-items: center; gap: 15px;
+        padding: 15px; cursor: pointer; border-radius: 12px; transition: 0.2s;
+        color: white; margin-bottom: 5px;
+    }
+    .start-item:hover { background: rgba(0, 243, 255, 0.2); transform: translateX(10px); }
+    .start-item i { color: var(--accent); font-size: 1.2rem; }
+
+    /* تأثير الـ Blur للنوافذ غير النشطة */
+    .window-blur { filter: blur(4px) brightness(0.7) !important; scale: 0.98; transition: 0.4s; }
+</style>
+
+<div id="start-menu">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+        <div style="width: 40px; height: 40px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-user" style="color: black;"></i>
+        </div>
+        <div>
+            <div style="font-weight: bold; color: white;">Ibrahim Hema</div>
+            <div style="font-size: 0.7rem; color: var(--accent);">System Administrator</div>
+        </div>
+    </div>
+    
+    <div class="start-item" onclick="toggleWin('win-ai'); document.getElementById('start-menu').style.display='none';">
+        <i class="fas fa-robot"></i> <span>Hema Intelligence</span>
+    </div>
+    <div class="start-item" onclick="toggleWin('win-jana'); document.getElementById('start-menu').style.display='none';">
+        <i class="fas fa-heart"></i> <span>Family Portal (Jana)</span>
+    </div>
+    <div class="start-item" onclick="changeWall();">
+        <i class="fas fa-palette"></i> <span>Change Appearance</span>
+    </div>
+    
+    <div style="margin-top: auto; border-top: 1px solid var(--border); padding-top: 15px;">
+        <div class="start-item" onclick="location.reload();" style="color: #ff5f56;">
+            <i class="fas fa-power-off" style="color: #ff5f56;"></i> <span>Restart HemaOS</span>
+        </div>
+    </div>
+</div>
+
+<audio id="startup-sound" src="https://www.soundjay.com/buttons/sounds/button-20.mp3"></audio>
+
+<script>
+    // برمجة زر ابدأ
+    const startBtn = document.querySelector('.start-btn');
+    const menu = document.getElementById('start-menu');
+
+    startBtn.onclick = (e) => {
+        e.stopPropagation();
+        menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+    };
+
+    // إغلاق المنيو لو دوست براها
+    document.addEventListener('click', () => { menu.style.display = 'none'; });
+    menu.onclick = (e) => e.stopPropagation();
+
+    // تشغيل الصوت وتأثيرات الفوكس
+    window.addEventListener('mousedown', () => {
+        // تشغيل صوت البداية مرة واحدة
+        const sfx = document.getElementById('startup-sound');
+        if(sfx.paused) sfx.play().catch(()=>{});
+    });
+
+    // كود ذكي لتحديد النافذة اللي قدامك وتغبيش الباقي
+    document.addEventListener('mousedown', (e) => {
+        const clickedWin = e.target.closest('.window');
+        if(clickedWin) {
+            document.querySelectorAll('.window').forEach(w => w.classList.add('window-blur'));
+            clickedWin.classList.remove('window-blur');
+            clickedWin.style.zIndex = Math.floor(Date.now() / 1000);
+        }
+    });
+</script>
+</body>
+</html>
